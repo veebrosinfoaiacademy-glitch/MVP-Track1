@@ -144,14 +144,6 @@ ollama pull qwen3:8b
 ollama pull nomic-embed-text
 ```
 
-## Docker Compose
-
-```bash
-docker compose up
-```
-
-This starts the backend on port `8000` and the frontend on port `3000`.
-
 ## Render Deployment
 
 1. Push the repository to GitHub.

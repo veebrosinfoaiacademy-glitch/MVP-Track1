@@ -122,9 +122,13 @@ For Render PostgreSQL, set `DATABASE_URL` to the internal database URL Render pr
 AI settings:
 
 ```text
+AI_PROVIDER=ollama
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=qwen3:8b
 OLLAMA_EMBEDDING_MODEL=nomic-embed-text
+GROQ_API_KEY=
+GROQ_BASE_URL=https://api.groq.com/openai/v1
+GROQ_MODEL=openai/gpt-oss-120b
 CHROMA_PERSIST_DIR=./chroma_db
 CHROMA_COLLECTION_NAME=deal_documents
 CHUNK_SIZE=1000
@@ -144,6 +148,16 @@ ollama pull qwen3:8b
 ollama pull nomic-embed-text
 ```
 
+To use Groq for AI answers and risk analysis, set these in `backend/.env`:
+
+```text
+AI_PROVIDER=groq
+GROQ_API_KEY=<your Groq API key>
+GROQ_MODEL=openai/gpt-oss-120b
+```
+
+Groq is used for LLM generation. Document indexing and vector search still use Ollama embeddings through `OLLAMA_EMBEDDING_MODEL`, so keep Ollama available when indexing or asking questions over indexed documents.
+
 ## Render Deployment
 
 1. Push the repository to GitHub.
@@ -160,7 +174,7 @@ ollama pull nomic-embed-text
    - `STORAGE_PROVIDER=local`
    - `UPLOAD_DIR=/opt/render/project/src/uploads`
    - `CHROMA_PERSIST_DIR=/opt/render/project/src/chroma_db`
-   - AI settings if available: `AI_PROVIDER=ollama`, `OLLAMA_BASE_URL=<reachable Ollama URL>`, `OLLAMA_MODEL=qwen3:8b`, `OLLAMA_EMBEDDING_MODEL=nomic-embed-text`
+   - AI settings if available: `AI_PROVIDER=groq`, `GROQ_API_KEY=<Groq API key>`, `GROQ_MODEL=openai/gpt-oss-120b`, plus `OLLAMA_BASE_URL=<reachable Ollama URL>` and `OLLAMA_EMBEDDING_MODEL=nomic-embed-text` for embeddings
 6. For durable uploaded files and Chroma indexes, attach a Render persistent disk and point `UPLOAD_DIR` and `CHROMA_PERSIST_DIR` at disk-backed paths.
 7. Verify `https://your-render-service.onrender.com/health` and `/ready`.
 
@@ -177,9 +191,10 @@ ollama pull nomic-embed-text
 
 The Render backend will not automatically reach an Ollama process running on your laptop. AI features are optional:
 
-- Without a reachable Ollama endpoint, deal management, documents, risks CRUD, and financial analytics continue to work.
-- AI Assistant, document indexing, and risk extraction return clear unavailable errors.
-- To enable AI, configure `AI_PROVIDER=ollama` and `OLLAMA_BASE_URL` to a reachable Ollama server.
+- Without a reachable AI provider, deal management, documents, risks CRUD, and financial analytics continue to work.
+- `AI_PROVIDER=groq` uses Groq for chat answers and risk extraction.
+- Document indexing and vector search require a reachable Ollama embedding endpoint because this MVP stores Chroma vectors generated from `OLLAMA_EMBEDDING_MODEL`.
+- To use Ollama for everything, configure `AI_PROVIDER=ollama` and `OLLAMA_BASE_URL` to a reachable Ollama server.
 
 ## Storage Strategy
 

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.deal import Deal
 from app.schemas.chat import ChatRequest, ChatResponse, ChatSource
+from app.services.groq_service import GroqError
 from app.services.ollama_service import OllamaError
 from app.services.rag_service import RagError, RagService
 from app.services.vector_store import VectorStoreError
@@ -22,7 +23,7 @@ def ask_question(payload: ChatRequest, db: Session = Depends(get_db)) -> ChatRes
 
     try:
         result = RagService().answer_question(deal_id=payload.deal_id, question=question)
-    except (OllamaError, VectorStoreError, RagError) as exc:
+    except (OllamaError, GroqError, VectorStoreError, RagError) as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 
     return ChatResponse(

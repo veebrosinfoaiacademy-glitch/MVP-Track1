@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from app.config import get_settings
 from app.services.ai_provider import get_ai_provider
 from app.services.embedding_service import EmbeddingService
-from app.services.ollama_service import OllamaService
 from app.services.vector_store import SearchResult, VectorStore
 
 
@@ -32,11 +31,11 @@ class RagService:
         self,
         embeddings: EmbeddingService | None = None,
         vector_store: VectorStore | None = None,
-        ollama: OllamaService | None = None,
+        llm: object | None = None,
     ) -> None:
         self.embeddings = embeddings or EmbeddingService()
         self.vector_store = vector_store or VectorStore()
-        self.ollama = ollama or get_ai_provider()
+        self.llm = llm or get_ai_provider()
         self.top_k = get_settings().rag_top_k
 
     def answer_question(self, deal_id: int, question: str) -> RagAnswer:
@@ -53,7 +52,7 @@ class RagService:
             )
 
         prompt = self._build_prompt(results, clean_question)
-        answer = self.ollama.generate(prompt)
+        answer = self.llm.generate(prompt)
         return RagAnswer(answer=answer, sources=self._sources(results))
 
     def _build_prompt(self, results: list[SearchResult], question: str) -> str:

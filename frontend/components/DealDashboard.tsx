@@ -113,20 +113,30 @@ export function DealDashboard({ initialDeals, metrics }: Props) {
               </thead>
               <tbody className="divide-y divide-line bg-white">
                 {deals.map((deal) => (
-                  <tr className="hover:bg-slate-50" key={deal.id}>
-                    <td className="max-w-72 px-4 py-4 font-medium text-ink">
-                      <Link className="text-signal hover:underline" href={`/deals/${deal.id}`}>
+                  <tr className="group hover:bg-slate-50" key={deal.id}>
+                    <td className="max-w-72 p-0 font-medium text-ink">
+                      <Link className="block px-4 py-4 text-signal group-hover:underline" href={`/deals/${deal.id}`}>
                         {deal.name}
                       </Link>
                     </td>
-                    <td className="px-4 py-4 text-slate-600">{deal.acquirer.name}</td>
-                    <td className="px-4 py-4 text-slate-600">{deal.target.name}</td>
-                    <td className="px-4 py-4 text-slate-600">{formatCurrency(deal.deal_value, deal.currency)}</td>
-                    <td className="px-4 py-4 text-slate-600">{deal.announcement_date ?? "TBD"}</td>
-                    <td className="px-4 py-4">
-                      <span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ring-1 ${statusClass(deal.status)}`}>
-                        {deal.status}
-                      </span>
+                    <td className="p-0 text-slate-600">
+                      <Link className="block px-4 py-4" href={`/deals/${deal.id}`}>{deal.acquirer.name}</Link>
+                    </td>
+                    <td className="p-0 text-slate-600">
+                      <Link className="block px-4 py-4" href={`/deals/${deal.id}`}>{deal.target.name}</Link>
+                    </td>
+                    <td className="p-0 text-slate-600">
+                      <Link className="block px-4 py-4" href={`/deals/${deal.id}`}>{formatCurrency(deal.deal_value, deal.currency)}</Link>
+                    </td>
+                    <td className="p-0 text-slate-600">
+                      <Link className="block px-4 py-4" href={`/deals/${deal.id}`}>{deal.announcement_date ?? "TBD"}</Link>
+                    </td>
+                    <td className="p-0">
+                      <Link className="block px-4 py-4" href={`/deals/${deal.id}`}>
+                        <span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ring-1 ${statusClass(deal.status)}`}>
+                          {deal.status}
+                        </span>
+                      </Link>
                     </td>
                   </tr>
                 ))}

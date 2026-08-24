@@ -10,6 +10,7 @@ from docx import Document as DocxDocument
 
 MAX_TEXT_CHARS = 200_000
 MAX_TABLE_ROWS = 50
+MAX_CELL_CHARS = 240
 
 
 class DocumentProcessingError(RuntimeError):
@@ -72,13 +73,26 @@ def extract_docx_text(path: Path) -> tuple[str, dict]:
     }
 
 
+def _clean_cell(value: object) -> str:
+    if pd.isna(value):
+        return ""
+    clean = " ".join(str(value).split())
+    if len(clean) <= MAX_CELL_CHARS:
+        return clean
+    return f"{clean[:MAX_CELL_CHARS].rstrip()}..."
+
+
 def _dataframe_summary(df: pd.DataFrame, label: str) -> str:
-    preview = df.head(MAX_TABLE_ROWS).to_string(index=False)
+    preview_rows = []
+    for index, row in df.head(MAX_TABLE_ROWS).iterrows():
+        cells = [f"{column}={_clean_cell(row[column])}" for column in df.columns]
+        preview_rows.append(f"Row {index + 1}: " + "; ".join(cells))
+
     return (
         f"{label}\n"
         f"Rows: {len(df)}\n"
         f"Columns: {', '.join(str(column) for column in df.columns)}\n"
-        f"Preview first {min(len(df), MAX_TABLE_ROWS)} rows:\n{preview}"
+        f"Preview first {min(len(df), MAX_TABLE_ROWS)} rows:\n" + "\n".join(preview_rows)
     )
 
 

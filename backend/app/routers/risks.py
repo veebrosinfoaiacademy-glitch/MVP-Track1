@@ -18,6 +18,7 @@ from app.schemas.risk import (
     RiskResponse,
     RiskUpdate,
 )
+from app.services.groq_service import GroqError
 from app.services.ollama_service import OllamaError
 from app.services.risk_service import ALLOWED_CATEGORIES, ALLOWED_SEVERITIES, RiskAnalysisError, RiskService
 
@@ -58,7 +59,7 @@ def analyze_document(
     try:
         result = RiskService().analyze_document(db, document, replace_existing=replace_existing)
     except RiskAnalysisError as exc:
-        if isinstance(exc.__cause__, OllamaError):
+        if isinstance(exc.__cause__, (OllamaError, GroqError)):
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 

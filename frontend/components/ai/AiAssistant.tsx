@@ -20,7 +20,7 @@ export function AiAssistant({ dealId }: { dealId: number }) {
   useEffect(() => {
     getAiStatus()
       .then(setStatus)
-      .catch((exc) => setStatus({ ollama: exc instanceof Error ? exc.message : "unavailable", llm_model: "unknown", embedding_model: "unknown", vector_store: "unknown" }));
+      .catch((exc) => setStatus({ provider: "unknown", ollama: exc instanceof Error ? exc.message : "unavailable", llm_model: "unknown", embedding_model: "unknown", vector_store: "unknown" }));
   }, []);
 
   async function submit(event: FormEvent) {
@@ -61,7 +61,7 @@ export function AiAssistant({ dealId }: { dealId: number }) {
             <p className="mt-1 text-sm text-slate-500">Ask questions about this deal&apos;s indexed documents.</p>
             {status && (
               <p className="mt-2 text-xs text-slate-500">
-                Ollama: {status.ollama} · LLM: {status.llm_model} · Embeddings: {status.embedding_model} · Vector store: {status.vector_store}
+                Provider: {status.provider} · Status: {status.ollama} · LLM: {status.llm_model} · Embeddings: {status.embedding_model} · Vector store: {status.vector_store}
               </p>
             )}
           </div>

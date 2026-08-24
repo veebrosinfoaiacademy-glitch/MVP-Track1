@@ -13,6 +13,7 @@ export type ChatResponse = {
 };
 
 export type AiStatus = {
+  provider: string;
   ollama: string;
   llm_model: string;
   embedding_model: string;

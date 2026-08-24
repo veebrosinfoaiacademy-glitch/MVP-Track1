@@ -11,6 +11,7 @@ from app.database import Base, SessionLocal, engine
 from app.models import Company, Deal, Document, FinancialDataset, Risk  # noqa: F401
 from app.routers import ai, chat, deals, documents, financials, risks
 from app.services.ai_provider import AIProviderError, get_ai_provider
+from app.services.groq_service import GroqError
 from app.services.ingestion import seed_sample_data
 from app.services.ollama_service import OllamaError
 from app.services.storage_service import get_storage_service
@@ -121,8 +122,8 @@ def _database_status() -> str:
 def _ai_status() -> str:
     try:
         status_result = get_ai_provider().status()
-        if status_result.ollama == "available" and status_result.llm_model == "available":
+        if status_result.llm_model == "available":
             return "available"
         return "unavailable"
-    except (OllamaError, AIProviderError):
+    except (OllamaError, GroqError, AIProviderError):
         return "unavailable"

@@ -21,6 +21,7 @@ class ChatResponse(BaseModel):
 
 
 class AiStatusResponse(BaseModel):
+    provider: str
     ollama: str
     llm_model: str
     embedding_model: str

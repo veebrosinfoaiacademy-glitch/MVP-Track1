@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { AiAssistant } from "@/components/ai/AiAssistant";
@@ -12,8 +13,20 @@ import { RisksPanel } from "@/components/risks/RisksPanel";
 import type { Deal } from "@/types/deal";
 import type { DealDocument } from "@/types/document";
 
+type DealWorkspaceTab = "overview" | "documents" | "ai" | "risks" | "financials";
+
+function normalizeTab(tab: string | null): DealWorkspaceTab {
+  if (tab === "documents" || tab === "ai" || tab === "risks" || tab === "financials") return tab;
+  return "overview";
+}
+
 export function DealWorkspace({ deal, documents }: { deal: Deal; documents: DealDocument[] }) {
-  const [tab, setTab] = useState<"overview" | "documents" | "ai" | "risks" | "financials">("overview");
+  const searchParams = useSearchParams();
+  const [tab, setTab] = useState<DealWorkspaceTab>(normalizeTab(searchParams.get("tab")));
+
+  useEffect(() => {
+    setTab(normalizeTab(searchParams.get("tab")));
+  }, [searchParams]);
 
   return (
     <div className="px-4 py-5 sm:px-6 lg:px-8">
@@ -40,30 +53,35 @@ export function DealWorkspace({ deal, documents }: { deal: Deal; documents: Deal
         <button
           className={`border-b-2 px-3 py-3 text-sm font-semibold ${tab === "overview" ? "border-signal text-signal" : "border-transparent text-slate-500"}`}
           onClick={() => setTab("overview")}
+          type="button"
         >
           Overview
         </button>
         <button
           className={`border-b-2 px-3 py-3 text-sm font-semibold ${tab === "documents" ? "border-signal text-signal" : "border-transparent text-slate-500"}`}
           onClick={() => setTab("documents")}
+          type="button"
         >
           Documents
         </button>
         <button
           className={`border-b-2 px-3 py-3 text-sm font-semibold ${tab === "ai" ? "border-signal text-signal" : "border-transparent text-slate-500"}`}
           onClick={() => setTab("ai")}
+          type="button"
         >
           AI Assistant
         </button>
         <button
           className={`border-b-2 px-3 py-3 text-sm font-semibold ${tab === "risks" ? "border-signal text-signal" : "border-transparent text-slate-500"}`}
           onClick={() => setTab("risks")}
+          type="button"
         >
           Risks
         </button>
         <button
           className={`border-b-2 px-3 py-3 text-sm font-semibold ${tab === "financials" ? "border-signal text-signal" : "border-transparent text-slate-500"}`}
           onClick={() => setTab("financials")}
+          type="button"
         >
           Financials
         </button>

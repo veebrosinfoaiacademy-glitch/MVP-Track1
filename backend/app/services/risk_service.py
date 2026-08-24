@@ -16,7 +16,6 @@ from app.models.document import Document
 from app.models.risk import Risk
 from app.services.ai_provider import get_ai_provider
 from app.services.chunking_service import ChunkingService, TextChunk
-from app.services.ollama_service import OllamaService
 
 ALLOWED_CATEGORIES = {"Legal", "Financial", "Regulatory", "Operational", "Commercial", "Tax", "Compliance", "Other"}
 ALLOWED_SEVERITIES = {"High", "Medium", "Low"}
@@ -49,9 +48,9 @@ class CandidateRisk:
 
 
 class RiskService:
-    def __init__(self, ollama: OllamaService | None = None, chunker: ChunkingService | None = None) -> None:
+    def __init__(self, llm: object | None = None, chunker: ChunkingService | None = None) -> None:
         settings = get_settings()
-        self.ollama = ollama or get_ai_provider()
+        self.llm = llm or get_ai_provider()
         self.chunker = chunker or ChunkingService()
         self.batch_size = max(1, settings.risk_analysis_batch_size)
         self.max_risks_per_batch = max(1, settings.risk_max_risks_per_batch)
@@ -121,7 +120,7 @@ class RiskService:
             f"[chunk_index={chunk.chunk_index}, document={document.original_filename}]\n{chunk.text}" for chunk in chunks
         )
         prompt = self._prompt(document.original_filename, context)
-        raw = self.ollama.generate(prompt)
+        raw = self.llm.generate(prompt)
         payload = self._parse_json(raw)
         risks = payload.get("risks")
         if not isinstance(risks, list):
